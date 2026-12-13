@@ -111,7 +111,8 @@ function PRCarkeys.StopDriverEngine(vehicle, plate)
 end
 
 -- Opt-in, read-only capture. Never changes engine, throttle, brake or RPM.
-RegisterCommand("pr_engine_trace", function()
+RegisterNetEvent('pr_carkeys:client:debug:pr_engine_trace', function(args)
+    if source ~= 65535 then return end
     local vehicle = GetVehiclePedIsIn(PlayerPedId(), false)
     if vehicle == 0 then
         print("[pr_carkeys:trace] Entre no veiculo e execute pr_engine_trace antes de sair.")
@@ -140,4 +141,4 @@ RegisterCommand("pr_engine_trace", function()
         end
         if generation == traceGeneration then traceVehicle = nil end
     end)
-end, false)
+end)

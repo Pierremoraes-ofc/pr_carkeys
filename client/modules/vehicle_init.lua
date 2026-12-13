@@ -755,9 +755,9 @@ local function tryHotwireMinigame()
     end)
 end
 
-RegisterCommand("pr_carkeys_hotwire", function()
+pr_lib.addCommand('pr_carkeys_hotwire', { help = 'Tentar ligacao direta no veiculo' }, function()
     tryHotwireMinigame()
-end, false)
+end)
 
 RegisterKeyMapping(
     "pr_carkeys_hotwire",

@@ -223,13 +223,12 @@ end
 -- ----------------------------------------------------------------
 -- /givekey [id] [tipo] [placa]
 -- ----------------------------------------------------------------
-RegisterCommand("givekey", function(source, args, rawCommand)
-
+local function canGiveKey(source)
     -- Verificar permissão
     if source ~= 0 then
         local allowed = false
 
-        if IsPlayerAceAllowed(source, "command.givekey") then
+        if pr_lib.ace.isPlayerAceAllowed(source, "command.givekey") then
             allowed = true
 
         elseif pr_lib.framework.HasPermission and pr_lib.framework.HasPermission(source, "admin") then
@@ -240,15 +239,25 @@ RegisterCommand("givekey", function(source, args, rawCommand)
             allowed = group == "admin" or group == "superadmin"
         end
 
-        if not allowed then
-            Bridge.notify.Notify(source, { title = "Sistema", description = "Sem permissao.", type = "error" })
-            return
-        end
+        return allowed
     end
+    return true
+end
 
-    local targetId = tonumber(args[1])
-    local typeArg  = args[2]
-    local plate    = args[3]
+pr_lib.addCommand('givekey', {
+    help = 'Entregar chave de veiculo', access = 'admin', restricted = 'group.admin', ace = 'command.givekey',
+    canAccess = canGiveKey, suggestionAccess = canGiveKey,
+    params = {
+        { name = 'target', type = 'playerId' },
+        { name = 'keyType', type = 'string' },
+        { name = 'plate', type = 'string' },
+        { name = 'duration', type = 'number', optional = true },
+    },
+}, function(source, args)
+    if not canGiveKey(source) then return end
+    local targetId = tonumber(args.target)
+    local typeArg  = args.keyType
+    local plate    = args.plate
 
     if not targetId or not typeArg or not plate then
         local hint = "Uso: /givekey [id] [tipo] [placa] | Tipos: permanente | copia | temporaria | unico"
@@ -310,7 +319,7 @@ RegisterCommand("givekey", function(source, args, rawCommand)
         PRCarkeys.CreateTempKeyItem(targetId, plate, itemName)
         insertId = true -- sentinel pra seguir fluxo de notificação
     elseif keyType == "single_use" then
-        local duration = tonumber(args[4] or 600) or 600
+        local duration = tonumber(args.duration or 600) or 600
         local b = PRCarkeys.CreateTimedKeyItem(targetId, plate, duration, itemName, level)
         if not b then
             if source ~= 0 then
@@ -399,4 +408,13 @@ RegisterCommand("givekey", function(source, args, rawCommand)
     end
 -- restricted=false porque já fazemos checagem de permissão acima.
 -- Se deixar true, o FiveM bloqueia antes de entrar na nossa lógica (sem feedback).
-end, false)
+end)
+
+pr_lib.addCommand('pr_engine_trace', {
+    help = 'Diagnosticar motor', access = 'admin', restricted = 'group.admin', ace = 'command.pr_engine_trace',
+    params = nil,
+}, function(source, args)
+    if source > 0 and pr_lib.ace.isPlayerAceAllowed(source, 'command.pr_engine_trace') then
+        TriggerClientEvent('pr_carkeys:client:debug:pr_engine_trace', source, args)
+    end
+end)

@@ -340,9 +340,9 @@ function VehicleLock:Toggle()
 end
 
 
-RegisterCommand("togglelocks", function()
+pr_lib.addCommand('togglelocks', { help = 'Trancar ou destrancar veiculo' }, function()
     VehicleLock:Toggle()
-end, false)
+end)
 
 RegisterKeyMapping("togglelocks", "Trancar/Destrancar Veículo", "keyboard",
     Config.Default.LockKey or "L")
@@ -388,9 +388,9 @@ function toggleEngine()
     end
 end
 
-RegisterCommand("pr_carkeys_ignition", function()
+pr_lib.addCommand('pr_carkeys_ignition', { help = 'Ligar ou desligar motor' }, function()
     toggleEngine()
-end, false)
+end)
 
 RegisterKeyMapping("pr_carkeys_ignition", "Ligar/Desligar Motor", "keyboard",
     Config.Default.EngineKey or "Z")
